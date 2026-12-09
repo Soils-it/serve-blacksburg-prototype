@@ -65,6 +65,10 @@ const state = {
 
 const app = document.querySelector("#app");
 const toast = document.querySelector("#toast");
+const siteHeader = document.querySelector(".site-header");
+const scrollProgressBar = document.querySelector("#scroll-progress-bar");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let revealObserver;
 
 function activeEvent() {
   return events.find((event) => event.id === state.activeEventId) || events[1];
@@ -133,7 +137,47 @@ function render() {
   };
   app.innerHTML = (views[state.view] || renderDiscover)();
   updateNavigation();
+  enhanceRenderedView();
 }
+
+function enhanceRenderedView() {
+  app.classList.remove("view-enter");
+  if (!reduceMotion.matches) {
+    void app.offsetWidth;
+    app.classList.add("view-enter");
+  }
+
+  revealObserver?.disconnect();
+  const revealItems = app.querySelectorAll(".event-card, .panel, .flow-card, .empty-state, .info-callout");
+  revealItems.forEach((item, index) => {
+    item.classList.add("reveal-item");
+    item.style.transitionDelay = `${Math.min(index * 55, 220)}ms`;
+  });
+
+  if (reduceMotion.matches || !("IntersectionObserver" in window)) {
+    revealItems.forEach((item) => item.classList.add("is-visible"));
+    return;
+  }
+
+  revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-visible");
+      revealObserver.unobserve(entry.target);
+    });
+  }, { threshold: 0.08, rootMargin: "0px 0px -30px" });
+  revealItems.forEach((item) => revealObserver.observe(item));
+}
+
+function updateScrollEffects() {
+  const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = scrollable > 0 ? Math.min(window.scrollY / scrollable, 1) : 0;
+  scrollProgressBar.style.transform = `scaleX(${progress})`;
+  siteHeader.classList.toggle("is-scrolled", window.scrollY > 18);
+}
+
+window.addEventListener("scroll", updateScrollEffects, { passive: true });
+window.addEventListener("resize", updateScrollEffects);
 
 function renderDiscover() {
   const query = state.filters.query.toLowerCase().trim();
@@ -506,3 +550,4 @@ window.addEventListener("hashchange", () => {
 const initialView = window.location.hash.replace("#", "");
 if (initialView) state.view = initialView;
 render();
+updateScrollEffects();
