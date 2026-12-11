@@ -89,13 +89,14 @@ body::selection { color: #fff; background: var(--maroon); }
 .ambient-orb-one { top: -16rem; left: -12rem; background: #c43b70; }
 .ambient-orb-two { top: 32rem; right: -18rem; background: #7c3aed; animation-delay: -7s; }
 
-button, input, select { font: inherit; }
+button, input, select, textarea { font: inherit; }
 
 button { color: inherit; }
 
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
+textarea:focus-visible,
 a:focus-visible {
   outline: 3px solid #80b7ff;
   outline-offset: 3px;
@@ -348,7 +349,8 @@ a:focus-visible {
 .field label { color: var(--muted); font-size: 0.78rem; font-weight: 850; }
 
 .field input,
-.field select {
+.field select,
+.field textarea {
   width: 100%;
   min-height: 46px;
   padding: 10px 12px;
@@ -360,10 +362,14 @@ a:focus-visible {
 }
 
 .field input:hover,
-.field select:hover { border-color: #9eabc0; }
+.field select:hover,
+.field textarea:hover { border-color: #9eabc0; }
 
 .field input:focus,
-.field select:focus { border-color: var(--purple); box-shadow: 0 0 0 4px rgba(109,40,217,.1); }
+.field select:focus,
+.field textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 4px rgba(109,40,217,.1); }
+
+.field textarea { resize: vertical; font: inherit; }
 
 .btn {
   position: relative;
@@ -634,6 +640,28 @@ a:focus-visible {
 .profile-card { display:grid; grid-template-columns:auto 1fr; gap:20px; align-items:center; }
 .profile-card .avatar { width:72px; height:72px; font-size:1.1rem; }
 
+.submission-shell { max-width: 900px; }
+.submission-confirmation { display: grid; gap: 10px; margin-bottom: 18px; }
+.submission-confirmation:focus { outline: 3px solid #80b7ff; outline-offset: 3px; }
+.submission-confirmation h2, .submission-confirmation p { margin: 0; }
+.submission-confirmation .btn { justify-self: start; margin-top: 4px; }
+.submission-form { display: grid; gap: 22px; }
+.submission-intro, .pending-card-heading { display: flex; align-items: start; justify-content: space-between; gap: 18px; }
+.submission-intro h2, .submission-intro p, .pending-card-heading h3 { margin: 0; }
+.submission-intro p { color: var(--muted); }
+.submission-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.field-wide { grid-column: 1 / -1; }
+.pending-status { color: var(--amber); background: var(--amber-soft); }
+.pending-section { padding-top: 0; }
+.pending-grid { display: grid; gap: 18px; }
+.pending-card { border-left: 5px solid var(--amber); }
+.pending-card-heading h3 { margin-top: 8px; font-size: 1.35rem; }
+.pending-card-heading > span { font-size: 1.6rem; }
+.proposal-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
+.proposal-details div { padding: 12px; border-radius: 12px; background: #f6f8fb; }
+.proposal-details dt { color: var(--muted); font-size: .8rem; }
+.proposal-details dd { margin: 2px 0 0; font-weight: 800; }
+
 .toast {
   position: fixed;
   right: 24px;
@@ -727,7 +755,7 @@ a:focus-visible {
     bottom:0;
     z-index:60;
     display:grid;
-    grid-template-columns:repeat(4,1fr);
+    grid-template-columns:repeat(5,1fr);
     padding:7px 8px max(7px, env(safe-area-inset-bottom));
     border-top:1px solid var(--line);
     background:rgba(255,255,255,.97);
@@ -738,6 +766,9 @@ a:focus-visible {
   .mobile-nav button[aria-current="page"] { color:var(--maroon); }
   .toast { right:12px; bottom:84px; left:12px; max-width:none; }
   .site-footer { align-items:flex-start; flex-direction:column; gap:12px; padding-bottom:96px; }
+  .submission-grid, .proposal-details { grid-template-columns: 1fr; }
+  .field-wide { grid-column: auto; }
+  .submission-intro { flex-direction: column; }
 }
 
 @media (prefers-reduced-motion: reduce) {

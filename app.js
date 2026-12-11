@@ -60,7 +60,9 @@ const state = {
   accountCreated: false,
   waitlisted: false,
   spotAvailable: false,
-  registered: false
+  registered: false,
+  pendingProposals: [],
+  submissionConfirmed: false
 };
 
 const app = document.querySelector("#app");
@@ -110,6 +112,7 @@ function updateNavigation() {
     preparation: "my-events",
     arrival: "my-events",
     saved: "saved",
+    "submit-event": "submit-event",
     "my-events": "my-events",
     profile: "profile"
   };
@@ -132,6 +135,7 @@ function render() {
     preparation: renderPreparation,
     arrival: renderArrival,
     saved: renderSaved,
+    "submit-event": renderSubmitEvent,
     "my-events": renderMyEvents,
     profile: renderProfile
   };
@@ -181,7 +185,7 @@ window.addEventListener("resize", updateScrollEffects);
 
 function renderDiscover() {
   const query = state.filters.query.toLowerCase().trim();
-  const filtered = events.filter((event) => {
+  const filtered = events.filter((event) => event.verified).filter((event) => {
     const matchesQuery = !query || `${event.title} ${event.organizer} ${event.category}`.toLowerCase().includes(query);
     const matchesDay = state.filters.day === "Any day" || event.date.startsWith(state.filters.day);
     const matchesDuration = state.filters.duration === "Any length" ||
@@ -465,15 +469,67 @@ function flowPage(step, content) {
 }
 
 function renderSaved() {
-  const savedEvents = events.filter((event) => state.saved.has(event.id));
+  const savedEvents = events.filter((event) => event.verified && state.saved.has(event.id));
   return `<section class="page-shell"><div class="page-heading"><p class="eyebrow">Saved opportunities</p><h1>Come back when you are ready.</h1><p>Saving an event does not register you or reserve a spot.</p></div>${savedEvents.length ? `<div class="event-grid">${savedEvents.map(renderEventCard).join("")}</div>` : `<div class="empty-state"><span aria-hidden="true">♡</span><h2>No saved events yet</h2><p>Use the heart button while browsing to keep an opportunity here.</p><button class="btn btn-primary" type="button" data-nav="discover">Browse events</button></div>`}</section>`;
 }
 
+function renderPendingProposals() {
+  if (!state.pendingProposals.length) return "";
+  return `<section class="page-shell pending-section" aria-labelledby="pending-heading">
+    <div class="section-header"><div><p class="eyebrow">Submitted proposals</p><h2 id="pending-heading">Pending approval</h2><p>These proposals are saved only for this page session and have not been sent to a server.</p></div></div>
+    <div class="pending-grid">${state.pendingProposals.map((proposal) => `
+      <article class="panel pending-card">
+        <div class="pending-card-heading"><div><span class="tag pending-status">Pending approval</span><h3>${escapeHtml(proposal.title)}</h3></div><span aria-hidden="true">⌛</span></div>
+        <p class="organizer">Proposed by ${escapeHtml(proposal.organizer)}</p>
+        <dl class="proposal-details">
+          <div><dt>Date and time</dt><dd>${escapeHtml(proposal.date)} at ${escapeHtml(proposal.time)}</dd></div>
+          <div><dt>Location</dt><dd>${escapeHtml(proposal.location)}</dd></div>
+          <div><dt>Category</dt><dd>${escapeHtml(proposal.category)}</dd></div>
+          <div><dt>Capacity</dt><dd>${escapeHtml(proposal.capacity)} volunteers</dd></div>
+          <div><dt>Transportation</dt><dd>${escapeHtml(proposal.transportation)}</dd></div>
+        </dl>
+        <p>${escapeHtml(proposal.description)}</p>
+        <p class="prototype-note"><strong>Not published:</strong> A moderator or website creator must approve this proposal before volunteers can discover or register for it.</p>
+      </article>`).join("")}</div>
+  </section>`;
+}
+
 function renderMyEvents() {
-  if (state.registered) return renderPreparation();
-  if (state.spotAvailable) return renderSpotOpen();
-  if (state.waitlisted) return renderWaitlistConfirmed();
-  return `<section class="page-shell"><div class="page-heading"><p class="eyebrow">My Events</p><h1>Your volunteer plans, in one place.</h1></div><div class="empty-state"><span aria-hidden="true">✓</span><h2>No active events</h2><p>Registered events and waitlist updates will appear here.</p><button class="btn btn-primary" type="button" data-nav="discover">Find an opportunity</button></div></section>`;
+  const pending = renderPendingProposals();
+  if (state.registered) return renderPreparation() + pending;
+  if (state.spotAvailable) return renderSpotOpen() + pending;
+  if (state.waitlisted) return renderWaitlistConfirmed() + pending;
+  const activeEmpty = state.pendingProposals.length ? "" : `<div class="empty-state"><span aria-hidden="true">✓</span><h2>No active events</h2><p>Registered events and waitlist updates will appear here.</p><button class="btn btn-primary" type="button" data-nav="discover">Find an opportunity</button></div>`;
+  return `<section class="page-shell"><div class="page-heading"><p class="eyebrow">My Events</p><h1>Your volunteer plans, in one place.</h1></div>${activeEmpty}</section>${pending}`;
+}
+
+function renderSubmitEvent() {
+  const confirmation = state.submissionConfirmed ? `
+    <div class="info-callout success submission-confirmation" role="status" aria-live="polite" tabindex="-1">
+      <h2>Proposal received</h2>
+      <p>Your event is pending approval. A moderator or website creator must approve it before it is published, discoverable, or open for registration.</p>
+      <button class="btn btn-secondary" type="button" data-nav="my-events">View pending proposal in My Events</button>
+    </div>` : "";
+  return `<section class="page-shell submission-shell">
+    <div class="page-heading"><p class="eyebrow">Community submissions</p><h1>Submit an event for review.</h1><p>Share the details volunteers need. A moderator or website creator must approve every proposal before it is published.</p></div>
+    ${confirmation}
+    <form id="event-submission-form" class="panel submission-form">
+      <div class="submission-intro"><div><h2>Event details</h2><p>All fields are required.</p></div><span class="tag pending-status">Creates a pending proposal</span></div>
+      <div class="submission-grid">
+        <div class="field field-wide"><label for="event-title">Event title</label><input id="event-title" name="title" required maxlength="100"></div>
+        <div class="field field-wide"><label for="event-organizer">Organizer</label><input id="event-organizer" name="organizer" required maxlength="100"></div>
+        <div class="field"><label for="event-date">Date</label><input id="event-date" name="date" type="date" required></div>
+        <div class="field"><label for="event-time">Time</label><input id="event-time" name="time" type="time" required></div>
+        <div class="field field-wide"><label for="event-location">Location or meeting point</label><input id="event-location" name="location" required maxlength="160"></div>
+        <div class="field"><label for="event-category">Category</label><select id="event-category" name="category" required><option value="">Select a category</option><option>Community cleanup</option><option>Food support</option><option>Outdoor</option><option>Education</option><option>Other</option></select></div>
+        <div class="field"><label for="event-capacity">Capacity</label><input id="event-capacity" name="capacity" type="number" min="1" max="500" step="1" required></div>
+        <div class="field field-wide"><label for="event-transportation">Transportation</label><select id="event-transportation" name="transportation" required><option value="">Select an option</option><option>Walkable</option><option>Bus route</option><option>Organizer-provided transportation</option><option>Transportation not provided</option></select></div>
+        <div class="field field-wide"><label for="event-description">Description</label><textarea id="event-description" name="description" rows="5" required maxlength="600"></textarea></div>
+      </div>
+      <p class="prototype-note"><strong>Prototype note:</strong> Proposals last only for the current page session. Nothing is sent to a server.</p>
+      <button class="btn btn-primary" type="submit">Submit for approval</button>
+    </form>
+  </section>`;
 }
 
 function renderProfile() {
@@ -535,6 +591,29 @@ document.addEventListener("submit", (event) => {
     state.spotAvailable = false;
     setView("preparation");
     showToast("Registration confirmed.");
+  }
+  if (event.target.id === "event-submission-form") {
+    if (!event.target.checkValidity()) {
+      event.target.reportValidity();
+      return;
+    }
+    const data = new FormData(event.target);
+    state.pendingProposals.unshift({
+      id: `proposal-${Date.now()}`,
+      status: "pending",
+      title: data.get("title"),
+      organizer: data.get("organizer"),
+      date: data.get("date"),
+      time: data.get("time"),
+      location: data.get("location"),
+      category: data.get("category"),
+      capacity: data.get("capacity"),
+      transportation: data.get("transportation"),
+      description: data.get("description")
+    });
+    state.submissionConfirmed = true;
+    render();
+    document.querySelector(".submission-confirmation")?.focus?.();
   }
 });
 
