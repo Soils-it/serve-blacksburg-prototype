@@ -94,7 +94,7 @@ function setView(view, options = {}) {
   if (options.eventId) state.activeEventId = options.eventId;
   window.location.hash = view;
   render();
-  // Each prototype screen starts at its heading. Immediate scrolling avoids
+  // Each screen starts at its heading. Immediate scrolling avoids
   // carrying a previous screen's position into the next task step.
   window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   requestAnimationFrame(() => app.focus({ preventScroll: true }));
@@ -333,7 +333,7 @@ function renderWaitlist() {
   return flowPage(2, `
     <p class="eyebrow">Before you join</p>
     <h1>Know what the waitlist means.</h1>
-    <p>The event is full. Joining saves your place in line and lets the organizer notify you if a spot opens.</p>
+    <p>The event is full. Continue to see the account and notification details needed to join a waitlist.</p>
     <div class="choice-card"><h3>${event.title}</h3><p>${event.date} • ${event.time}</p></div>
     <div class="info-callout warning"><h3>You would be third in line</h3><p>A place is not guaranteed. If a spot opens, you will have until the stated deadline to respond.</p></div>
     <div class="action-stack">
@@ -345,33 +345,33 @@ function renderWaitlist() {
 function renderAccount() {
   return flowPage(3, `
     <p class="eyebrow">Account required at action point</p>
-    <h1>Save your waitlist position.</h1>
-    <p>You can browse without an account. We only ask for one now so your place and notifications can be connected to you.</p>
+    <h1>Enter account details to continue.</h1>
+    <p>You can browse without an account. This step shows when account details would be requested for a waitlist.</p>
     <form id="account-form" class="form-grid">
       <div class="field"><label for="name">Name</label><input id="name" name="name" autocomplete="name" value="Guest User" required></div>
       <div class="field"><label for="email">Virginia Tech email</label><input id="email" name="email" type="email" autocomplete="email" value="guest@vt.edu" required></div>
-      <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" value="prototype" required></div>
-      <button class="btn btn-purple btn-wide" type="submit">Create account and join</button>
+      <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" required></div>
+      <button class="btn btn-purple btn-wide" type="submit">Continue and join waitlist</button>
     </form>
-    <p class="prototype-note"><strong>Prototype note:</strong> This form does not store or send information. It demonstrates when an account would be requested.</p>`);
+    <p class="local-only-note"><strong>Browser-only step:</strong> Information entered here stays in this tab. No account is created and no notification is sent.</p>`);
 }
 
 function renderWaitlistConfirmed() {
   return flowPage(4, `
     <div class="success-mark" aria-hidden="true">✓</div>
     <div class="centered">
-      <p class="eyebrow">Waitlist confirmed</p>
-      <h1>You are in line.</h1>
-      <p>Your position is saved for Community Center Cleanup.</p>
+      <p class="eyebrow">Waitlist preview</p>
+      <h1>You are shown in line.</h1>
+      <p>This tab now shows you third in line for Community Center Cleanup.</p>
       <div class="position-badge" aria-label="Waitlist position 3">3</div>
     </div>
     <div class="timeline">
-      <div class="timeline-item"><div class="timeline-dot">✓</div><div><h3>Waitlist joined</h3><p>We saved your position and notification preference.</p></div></div>
+      <div class="timeline-item"><div class="timeline-dot">✓</div><div><h3>Waitlist selected</h3><p>Your position and notification preference remain in this tab.</p></div></div>
       <div class="timeline-item pending"><div class="timeline-dot">2</div><div><h3>Wait for an opening</h3><p>You do not need to keep checking the event page.</p></div></div>
       <div class="timeline-item pending"><div class="timeline-dot">3</div><div><h3>Respond before the deadline</h3><p>If a spot opens, confirm it before the offer expires.</p></div></div>
     </div>
     <div class="action-stack">
-      <button class="btn btn-primary btn-wide" type="button" data-action="simulate-opening">Prototype: simulate a spot opening</button>
+      <button class="btn btn-primary btn-wide" type="button" data-action="simulate-opening">Show a spot opening</button>
       <button class="btn btn-secondary btn-wide" type="button" data-nav="my-events">View My Events</button>
     </div>`);
 }
@@ -379,13 +379,13 @@ function renderWaitlistConfirmed() {
 function renderSpotOpen() {
   const event = activeEvent();
   return flowPage(5, `
-    <p class="eyebrow">A spot is available</p>
-    <h1>Your wait is over.</h1>
-    <p>A place opened for ${event.title}. Confirm it before the offer moves to the next person.</p>
+    <p class="eyebrow">Spot-opening preview</p>
+    <h1>See how a spot opening works.</h1>
+    <p>This screen shows how an opening for ${event.title} would appear before the offer moves to the next person.</p>
     <div class="choice-card"><h3>Respond by 6:00 PM today</h3><p>${event.date} • ${event.time} • ${event.travel}</p></div>
-    <div class="info-callout danger"><h3>Your waitlist position expires after the deadline</h3><p>Declining or missing the deadline removes you from this event’s waitlist.</p></div>
+    <div class="info-callout danger"><h3>Your waitlist position expires after the deadline</h3><p>In a live waitlist, declining or missing the deadline would remove you from the event.</p></div>
     <div class="action-stack">
-      <button class="btn btn-primary btn-wide" type="button" data-action="claim-spot">Claim this spot</button>
+      <button class="btn btn-primary btn-wide" type="button" data-action="claim-spot">Continue to registration preview</button>
       <button class="btn btn-secondary btn-wide" type="button" data-action="decline-spot">Decline</button>
     </div>`);
 }
@@ -393,14 +393,14 @@ function renderSpotOpen() {
 function renderRegistration() {
   const event = activeEvent();
   return flowPage(6, `
-    <p class="eyebrow">Final confirmation</p>
-    <h1>Confirm your spot.</h1>
+    <p class="eyebrow">Confirmation preview</p>
+    <h1>Review your spot.</h1>
     <p>Review the event and choose how you want to receive urgent updates.</p>
     <div class="choice-card"><h3>${event.title}</h3><p>${event.date} • ${event.time}<br>${event.travel} • ${event.attire}</p></div>
     <form id="registration-form" class="form-grid">
       <label class="choice-card"><input type="checkbox" checked> Email confirmation and reminder</label>
       <label class="choice-card"><input type="checkbox"> Optional urgent text updates</label>
-      <button class="btn btn-primary btn-wide" type="submit">Confirm registration</button>
+      <button class="btn btn-primary btn-wide" type="submit">Continue to preparation preview</button>
     </form>`);
 }
 
@@ -408,8 +408,8 @@ function renderPreparation() {
   const event = activeEvent();
   return `
     <section class="page-shell">
-      <div class="page-heading"><p class="eyebrow">My Event • Tomorrow</p><h1>You are registered.</h1><p>The event page now prioritizes preparation so the most important information is easy to find again.</p></div>
-      <div class="info-callout success"><h3>✓ ${event.title} is confirmed</h3><p>${event.date} from ${event.time}. A reminder will be sent to your selected email.</p></div>
+      <div class="page-heading"><p class="eyebrow">My Event preview • Tomorrow</p><h1>Registration steps complete.</h1><p>This tab now prioritizes preparation so the most important information is easy to find again.</p></div>
+      <div class="info-callout success"><h3>✓ Ready for ${event.title}</h3><p>${event.date} from ${event.time}. No reminder has been scheduled or sent.</p></div>
       <div class="prep-layout">
         <article class="panel">
           <h2>What to bring</h2>
@@ -465,7 +465,7 @@ function renderArrival() {
 }
 
 function flowPage(step, content) {
-  return `<section class="flow-shell"><div class="stepper" aria-label="Prototype progress">${Array.from({ length: 6 }, (_, index) => `<span class="${index < step ? "done" : ""}"></span>`).join("")}</div><div class="flow-card">${content}</div></section>`;
+  return `<section class="flow-shell"><div class="stepper" aria-label="Progress through registration steps">${Array.from({ length: 6 }, (_, index) => `<span class="${index < step ? "done" : ""}"></span>`).join("")}</div><div class="flow-card">${content}</div></section>`;
 }
 
 function renderSaved() {
@@ -489,7 +489,7 @@ function renderPendingProposals() {
           <div><dt>Transportation</dt><dd>${escapeHtml(proposal.transportation)}</dd></div>
         </dl>
         <p>${escapeHtml(proposal.description)}</p>
-        <p class="prototype-note"><strong>Not published:</strong> A moderator or website creator must approve this proposal before volunteers can discover or register for it.</p>
+        <p class="local-only-note"><strong>Not published:</strong> A moderator or website creator must approve this proposal before volunteers can discover or register for it.</p>
       </article>`).join("")}</div>
   </section>`;
 }
@@ -506,8 +506,8 @@ function renderMyEvents() {
 function renderSubmitEvent() {
   const confirmation = state.submissionConfirmed ? `
     <div class="info-callout success submission-confirmation" role="status" aria-live="polite" tabindex="-1">
-      <h2>Proposal received</h2>
-      <p>Your event is pending approval. A moderator or website creator must approve it before it is published, discoverable, or open for registration.</p>
+      <h2>Proposal added to this tab</h2>
+      <p>Your event appears as pending approval in My Events, but it has not been sent to a server. A moderator or website creator must approve it before publication.</p>
       <button class="btn btn-secondary" type="button" data-nav="my-events">View pending proposal in My Events</button>
     </div>` : "";
   return `<section class="page-shell submission-shell">
@@ -523,17 +523,16 @@ function renderSubmitEvent() {
         <div class="field field-wide"><label for="event-location">Location or meeting point</label><input id="event-location" name="location" required maxlength="160"></div>
         <div class="field"><label for="event-category">Category</label><select id="event-category" name="category" required><option value="">Select a category</option><option>Community cleanup</option><option>Food support</option><option>Outdoor</option><option>Education</option><option>Other</option></select></div>
         <div class="field"><label for="event-capacity">Capacity</label><input id="event-capacity" name="capacity" type="number" min="1" max="500" step="1" required></div>
-        <div class="field field-wide"><label for="event-transportation">Transportation</label><select id="event-transportation" name="transportation" required><option value="">Select an option</option><option>Walkable</option><option>Bus route</option><option>Organizer-provided transportation</option><option>Transportation not provided</option></select></div>
+        <div class="field field-wide"><label for="event-transportation">Transportation</label><select id="event-transportation" name="transportation" required><option value="">Select an option</option><option>Walkable</option><option>Bus route</option><option>Bike-friendly</option><option>Carpool available</option><option>Drive/parking available</option><option>Organizer-provided transportation</option><option>Transportation not provided</option></select></div>
         <div class="field field-wide"><label for="event-description">Description</label><textarea id="event-description" name="description" rows="5" required maxlength="600"></textarea></div>
       </div>
-      <p class="prototype-note"><strong>Prototype note:</strong> Proposals last only for the current page session. Nothing is sent to a server.</p>
       <button class="btn btn-primary" type="submit">Submit for approval</button>
     </form>
   </section>`;
 }
 
 function renderProfile() {
-  return `<section class="page-shell"><div class="page-heading"><p class="eyebrow">Profile</p><h1>Guest</h1></div><article class="panel profile-card"><span class="avatar" aria-hidden="true">G</span><div><h2>${state.accountCreated ? "Prototype account created" : "Browsing as a guest"}</h2><p>${state.accountCreated ? "guest@vt.edu • Email notifications enabled" : "You can explore the platform before creating an account."}</p></div></article><article class="panel"><h2>Prototype boundaries</h2><p>This medium-fidelity prototype uses generated event data. It does not create real accounts, send notifications, contact organizers, or provide live directions.</p></article></section>`;
+  return `<section class="page-shell"><div class="page-heading"><p class="eyebrow">Profile</p><h1>Guest</h1></div><article class="panel profile-card"><span class="avatar" aria-hidden="true">G</span><div><h2>${state.accountCreated ? "Waitlist details entered" : "Browsing as a guest"}</h2><p>${state.accountCreated ? "guest@vt.edu • Notification preference selected" : "You can explore the platform before entering account details."}</p></div></article><article class="panel"><h2>About this experience</h2><p>Event information is generated, and interactions remain in this browser tab. No accounts, notifications, organizer messages, or live directions are created.</p></article></section>`;
 }
 
 document.addEventListener("click", (event) => {
@@ -563,13 +562,13 @@ document.addEventListener("click", (event) => {
   if (action === "back-details") setView("details");
   if (action === "simulate-opening") { state.spotAvailable = true; setView("spot-open"); }
   if (action === "claim-spot") setView("registration");
-  if (action === "decline-spot") { state.spotAvailable = false; state.waitlisted = false; showToast("The spot was declined for this prototype."); setView("discover"); }
+  if (action === "decline-spot") { state.spotAvailable = false; state.waitlisted = false; showToast("The spot was declined."); setView("discover"); }
   if (action === "open-registration") { state.activeEventId = control.dataset.eventId || state.activeEventId; setView("registration"); }
   if (action === "open-arrival") setView("arrival");
   if (action === "back-preparation") setView("preparation");
   if (action === "explain-verification") showToast("Verified means the team reviewed the organizer’s identity and contact information. It is not a guarantee of event quality.");
-  if (action === "contact-organizer") showToast("Contacting an organizer is simulated in this prototype.");
-  if (action === "directions") showToast("Live directions are outside this prototype’s scope.");
+  if (action === "contact-organizer") showToast("Organizer messaging is not available here.");
+  if (action === "directions") showToast("Live directions are not available here.");
 });
 
 document.addEventListener("submit", (event) => {
@@ -590,7 +589,7 @@ document.addEventListener("submit", (event) => {
     state.waitlisted = false;
     state.spotAvailable = false;
     setView("preparation");
-    showToast("Registration confirmed.");
+    showToast("Registration details saved in this tab.");
   }
   if (event.target.id === "event-submission-form") {
     if (!event.target.checkValidity()) {
